@@ -1,0 +1,83 @@
+[
+  {
+    "id": "sonic-mania",
+    "name": "Sonic Mania",
+    "nameFa": "سونیک مانیا",
+    "executableNames": ["SonicMania.exe"],
+    "steamNames": ["Sonic Mania"],
+    "epicNames": ["Sonic Mania"],
+    "accentColor": "#2D8CFF"
+  },
+  {
+    "id": "sonic-frontiers",
+    "name": "Sonic Frontiers",
+    "nameFa": "سونیک فرانتیرز",
+    "executableNames": ["SonicFrontiers.exe"],
+    "steamNames": ["Sonic Frontiers"],
+    "epicNames": ["Sonic Frontiers"],
+    "accentColor": "#1FB6FF"
+  },
+  {
+    "id": "sonic-origins",
+    "name": "Sonic Origins",
+    "nameFa": "سونیک اوریجینز",
+    "executableNames": ["SonicOrigins.exe"],
+    "steamNames": ["Sonic Origins", "Sonic Origins Plus"],
+    "epicNames": ["Sonic Origins", "Sonic Origins Plus"],
+    "accentColor": "#3B6CFF"
+  },
+  {
+    "id": "sonic-superstars",
+    "name": "Sonic Superstars",
+    "nameFa": "سونیک سوپراستارز",
+    "executableNames": ["SonicSuperstars.exe", "Sonic Superstars.exe"],
+    "steamNames": ["Sonic Superstars"],
+    "epicNames": ["Sonic Superstars"],
+    "accentColor": "#7A5CFF"
+  },
+  {
+    "id": "sonic-generations",
+    "name": "Sonic Generations",
+    "nameFa": "سونیک جنریشنز",
+    "executableNames": ["SonicGenerations.exe"],
+    "steamNames": ["Sonic Generations"],
+    "epicNames": ["Sonic Generations"],
+    "accentColor": "#19A7CE"
+  },
+  {
+    "id": "sonic-forces",
+    "name": "Sonic Forces",
+    "nameFa": "سونیک فورسز",
+    "executableNames": ["SonicForces.exe"],
+    "steamNames": ["Sonic Forces"],
+    "epicNames": ["Sonic Forces"],
+    "accentColor": "#2F80ED"
+  },
+  {
+    "id": "sonic-adventure-2",
+    "name": "Sonic Adventure 2",
+    "nameFa": "سونیک ادونچر ۲",
+    "executableNames": ["sonic2app.exe"],
+    "steamNames": ["Sonic Adventure 2"],
+    "epicNames": ["Sonic Adventure 2"],
+    "accentColor": "#E8A317"
+  },
+  {
+    "id": "sonic-adventure-dx",
+    "name": "Sonic Adventure DX",
+    "nameFa": "سونیک ادونچر دی‌ایکس",
+    "executableNames": ["sonic.exe"],
+    "steamNames": ["Sonic Adventure DX"],
+    "epicNames": ["Sonic Adventure DX"],
+    "accentColor": "#F2711C"
+  },
+  {
+    "id": "sonic-x-shadow-generations",
+    "name": "Sonic X Shadow Generations",
+    "nameFa": "سونیک ایکس شدو جنریشنز",
+    "executableNames": ["SonicXShadowGenerations.exe", "ShadowGenerations.exe"],
+    "steamNames": ["Sonic X Shadow Generations"],
+    "epicNames": ["Sonic X Shadow Generations"],
+    "accentColor": "#D6336C"
+  }
+]
