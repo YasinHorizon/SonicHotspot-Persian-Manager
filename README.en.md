@@ -14,7 +14,7 @@ Project state: [STATUS.md](STATUS.md) · remaining work: [TODO.md](TODO.md) · P
 - Patches and app updates from GitHub Releases, verified by SHA-256, HTTPS and GitHub hosts only
 - Operation log and error report
 
-The WPF UI (Persian, RTL) is the next stage – see STATUS.md.
+The WPF UI (Persian, RTL, dark/light) is written and waiting for its first compile/run on Windows – see STATUS.md.
 
 ## Build & test
 

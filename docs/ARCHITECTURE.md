@@ -10,6 +10,13 @@ SonicHotspot.Core  (net10.0، بدون UI)
  └─ Online          GitHubClient, Downloader, PatchRepositoryClient, AppUpdateChecker
 ```
 
+```
+SonicHotspot.Presentation (net10.0، بدون WPF)  ← MVVM: MainViewModel، ۹ صفحه، OperationHost (تنها جای گرفتن استثناها)، PatchWorkflow (تأییدها + فراخوانی Core)
+SonicHotspot.App (net10.0-windows، WPF)        ← XAML، تم‌ها، DialogService، ShellService
+```
+
+ViewModelها فقط به `IDialogService` / `IShellService` وابسته‌اند؛ در آزمون‌ها نسخه جعلی آن‌ها استفاده می‌شود.
+
 ## جریان نصب
 
 1. Preflight (سازگاری، تداخل، اجرای بازی، فضای خالی) — هیچ تغییری نمی‌دهد
