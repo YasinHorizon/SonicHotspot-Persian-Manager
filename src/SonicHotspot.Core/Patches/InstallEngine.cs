@@ -5,7 +5,7 @@ namespace SonicHotspot.Core;
 /// <summary>Test-only: simulates the process dying mid-operation (no rollback, state left as-is).</summary>
 internal sealed class SimulatedCrashException : Exception { }
 
-sealed class RelayProgress(Action<OperationProgress> a) : IProgress<OperationProgress>
+public sealed class RelayProgress(Action<OperationProgress> a) : IProgress<OperationProgress>
 {
     public void Report(OperationProgress value) => a(value);
 }
@@ -257,6 +257,9 @@ public sealed class InstallEngine
                     "نصب ناموفق بود و بازگردانی کامل انجام نشد. برنامه را دوباره باز کنید تا بازیابی خودکار تلاش کند. جزئیات: " + string.Join(" | ", rb.Problems), ex);
             }
             if (ex is OperationCanceledException or SonicException) throw;
+            if (ex is UnauthorizedAccessException)
+                throw new SonicException(ErrorCode.InstallFailed,
+                    "برنامه اجازه نوشتن در پوشه بازی را ندارد؛ تغییرات بازگردانی شد. برنامه را با «Run as administrator» اجرا کنید یا مجوز پوشه بازی را اصلاح کنید.", ex);
             throw new SonicException(ErrorCode.InstallFailed, "نصب با خطا مواجه شد و تغییرات بازگردانی شد: " + ex.Message, ex);
         }
 

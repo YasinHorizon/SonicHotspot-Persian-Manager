@@ -9,9 +9,10 @@ public sealed class GitHubClient
     readonly HttpClient _http;
     public GitHubClient(HttpClient http) => _http = http;
 
-    public static HttpClient CreateHttpClient(string appVersion)
+    public static HttpClient CreateHttpClient(string appVersion, HttpMessageHandler? handler = null)
     {
-        var c = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+        var c = handler is null ? new HttpClient() : new HttpClient(handler);
+        c.Timeout = TimeSpan.FromSeconds(60);
         c.DefaultRequestHeaders.UserAgent.ParseAdd($"SonicHotspot-PersianManager/{appVersion}");
         c.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         return c;

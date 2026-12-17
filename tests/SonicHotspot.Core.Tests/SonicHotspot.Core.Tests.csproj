@@ -11,5 +11,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\SonicHotspot.Core\SonicHotspot.Core.csproj" />
+    <ProjectReference Include="..\..\src\SonicHotspot.Presentation\SonicHotspot.Presentation.csproj" />
   </ItemGroup>
 </Project>
