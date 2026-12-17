@@ -1,0 +1,63 @@
+name: Release
+
+# Push a tag like v0.1.0 to build and publish: portable zip, Windows installer and SHA-256 files.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Version from tag
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v')
+          "APP_VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Test
+        run: dotnet test tests/SonicHotspot.Core.Tests -c Release
+
+      - name: Publish (self-contained win-x64, single file)
+        run: >
+          dotnet publish src/SonicHotspot.App/SonicHotspot.App.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -p:Version=$env:APP_VERSION -o publish
+
+      - name: Portable zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Compress-Archive -Path publish\SonicHotspotPersianManager.exe -DestinationPath "artifacts\SonicHotspotPersianManager-$env:APP_VERSION-portable.zip"
+
+      - name: Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:APP_VERSION" installer\SonicHotspotPersianManager.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+
+      - name: SHA-256 files
+        shell: pwsh
+        run: |
+          Get-ChildItem artifacts -File | Where-Object { $_.Extension -in '.exe', '.zip' } | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($_.Name)" | Out-File -FilePath "$($_.FullName).sha256" -Encoding ascii
+          }
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $extra = @()
+          if ($env:APP_VERSION -match '-') { $extra += '--prerelease' }
+          gh release create "${{ github.ref_name }}" (Get-ChildItem artifacts -File).FullName --title "Sonic Hotspot Persian Manager $env:APP_VERSION" --generate-notes @extra
