@@ -1,0 +1,41 @@
+<UserControl x:Class="SonicHotspot.App.Views.InstalledView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="clr-namespace:SonicHotspot.Presentation;assembly=SonicHotspot.Presentation">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28">
+            <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="فارسی‌سازهایی که هم‌اکنون روی بازی‌ها نصب هستند. حذف، فایل‌های اصلی را از نسخه پشتیبان بازمی‌گرداند." Style="{StaticResource Muted}" Margin="0,0,0,16"/>
+            <ItemsControl ItemsSource="{Binding Items}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:InstalledItemViewModel}">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding PatchName}" FontSize="16" FontWeight="Bold"/>
+                                        <TextBlock Text="{Binding Version, StringFormat=' نسخه {0}'}" Style="{StaticResource Muted}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding GameName}" Foreground="{DynamicResource AccentBrush}"/>
+                                    <WrapPanel Margin="0,6,0,0">
+                                        <TextBlock Text="{Binding DateText, StringFormat='نصب در: {0}'}" Style="{StaticResource Muted}" Margin="0,0,16,0"/>
+                                        <TextBlock Text="{Binding FilesText}" Style="{StaticResource Muted}"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding PathText}" Style="{StaticResource LtrText}" FontSize="12" Margin="0,6,0,0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center" MinWidth="130">
+                                    <Button Content="حذف و بازگردانی" Style="{StaticResource DangerButton}" Command="{Binding UninstallCommand}" Margin="0,0,0,8"/>
+                                    <Button Content="باز کردن پوشه بازی" Style="{StaticResource GhostButton}" Command="{Binding OpenFolderCommand}" Margin="0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Style="{StaticResource Card}" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="هنوز فارسی‌سازی نصب نشده است." Style="{StaticResource Muted}"/>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

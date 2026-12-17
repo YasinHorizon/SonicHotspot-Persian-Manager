@@ -1,0 +1,45 @@
+<UserControl x:Class="SonicHotspot.App.Views.SettingsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="clr-namespace:SonicHotspot.Presentation;assembly=SonicHotspot.Presentation">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28" MaxWidth="760" HorizontalAlignment="Right">
+            <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="تنظیمات برنامه. تغییرات پس از زدن «ذخیره» اعمال می‌شوند." Style="{StaticResource Muted}" Margin="0,0,0,16"/>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="مخزن‌های GitHub" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="مخزن انتشار فارسی‌سازها (owner/repo)" Margin="0,0,0,6"/>
+                    <TextBox FlowDirection="LeftToRight" Text="{Binding PatchRepository, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="هر Release این مخزن باید فایل patches.json و بسته‌های zip را داشته باشد (راهنما: docs/PACKAGE_FORMAT.md)." Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,14"/>
+                    <TextBlock Text="مخزن انتشار نسخه‌های خود برنامه (owner/repo)" Margin="0,0,0,6"/>
+                    <TextBox FlowDirection="LeftToRight" Text="{Binding AppRepository, UpdateSourceTrigger=PropertyChanged}"/>
+                    <CheckBox Content="نسخه‌های آزمایشی (Pre-release) هم نمایش داده شوند" IsChecked="{Binding IncludePrereleases}" Margin="0,14,0,0"/>
+                    <CheckBox Content="هنگام شروع برنامه، نسخه جدید بررسی شود" IsChecked="{Binding CheckUpdatesOnStart}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="ظاهر" Style="{StaticResource SectionTitle}"/>
+                    <CheckBox Content="تم تیره" IsChecked="{Binding IsDarkTheme}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="پوشه‌های داده" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="{Binding DataFolder}" Style="{StaticResource LtrText}" FontSize="12"/>
+                    <TextBlock Text="برای افزودن بازی جدید (بدون تغییر برنامه) فایل JSON تعریف بازی را در پوشه زیر بگذارید:" Style="{StaticResource Muted}" Margin="0,10,0,4"/>
+                    <TextBlock Text="{Binding UserGamesFolder}" Style="{StaticResource LtrText}" FontSize="12"/>
+                    <WrapPanel Margin="0,12,0,0">
+                        <Button Content="باز کردن پوشه داده‌ها" Command="{Binding OpenDataFolderCommand}"/>
+                        <Button Content="باز کردن پوشه تعریف بازی‌ها" Command="{Binding OpenGamesFolderCommand}"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding ErrorText}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" Margin="0,0,0,10"
+                       Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}"/>
+            <Button Content="ذخیره تنظیمات" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" HorizontalAlignment="Right" Margin="0" MinWidth="150"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

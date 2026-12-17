@@ -1,0 +1,18 @@
+<UserControl x:Class="SonicHotspot.App.Views.AvailablePatchesView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="clr-namespace:SonicHotspot.Presentation;assembly=SonicHotspot.Presentation">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28">
+            <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="{Binding RemoteStatus}" Style="{StaticResource Muted}" Margin="0,0,0,16"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                <TextBox Width="280" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" ToolTip="جست‌وجوی فارسی‌ساز" Margin="0,0,12,0"/>
+                <Button Content="دریافت فهرست از GitHub" Style="{StaticResource PrimaryButton}" Command="{Binding RefreshOnlineCommand}"/>
+                <Button Content="افزودن بسته (zip)" Command="{Binding ImportCommand}"/>
+            </StackPanel>
+            <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}" DisplayMemberPath="Name"/>
+            <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource PatchItemTemplate}" Margin="0,8,0,0"/>
+            <Border Style="{StaticResource Card}" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                <TextBlock Style="{StaticResource Muted}" Text="فارسی‌سازی پیدا نشد. بسته .zip را اضافه کنید یا مخزن GitHub فارسی‌سازها را در تنظیمات مشخص کرده و فهرست را دریافت کنید."/>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

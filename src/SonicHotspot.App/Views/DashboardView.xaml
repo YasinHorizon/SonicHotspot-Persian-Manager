@@ -1,0 +1,74 @@
+<UserControl x:Class="SonicHotspot.App.Views.DashboardView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="clr-namespace:SonicHotspot.Presentation;assembly=SonicHotspot.Presentation">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28">
+            <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="وضعیت کلی فارسی‌سازهای بازی‌های Sonic روی این رایانه" Style="{StaticResource Muted}" Margin="0,0,0,20"/>
+
+            <Border Style="{StaticResource Banner}" Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Left" Content="مشاهده" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Command="{Binding GoUpdatesCommand}"/>
+                    <TextBlock Text="{Binding UpdateText}" VerticalAlignment="Center" FontWeight="Bold"/>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource Banner}" Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}"
+                    Background="{DynamicResource WarnSoftBrush}" BorderBrush="{DynamicResource WarnBrush}">
+                <TextBlock Text="{Binding StartupNote}" TextWrapping="Wrap"/>
+            </Border>
+
+            <WrapPanel Margin="0,0,0,8">
+                <Border Style="{StaticResource Card}" Width="230" Margin="0,0,16,16">
+                    <StackPanel>
+                        <TextBlock Text="بازی‌های آماده" Style="{StaticResource Muted}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0" FlowDirection="LeftToRight" HorizontalAlignment="Right">
+                            <TextBlock Text="{Binding GamesReady}" FontSize="34" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                            <TextBlock Text="{Binding GamesTotal, StringFormat=' / {0}'}" FontSize="18" Style="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="4,0,0,6"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Width="230" Margin="0,0,16,16">
+                    <StackPanel>
+                        <TextBlock Text="فارسی‌سازهای نصب‌شده" Style="{StaticResource Muted}"/>
+                        <TextBlock Text="{Binding InstalledCount}" FontSize="34" FontWeight="Bold" Margin="0,6,0,0" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Right"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Width="230" Margin="0,0,16,16">
+                    <StackPanel>
+                        <TextBlock Text="نسخه‌های پشتیبان" Style="{StaticResource Muted}"/>
+                        <TextBlock Text="{Binding BackupText}" FontSize="16" FontWeight="Bold" Margin="0,14,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </WrapPanel>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="دسترسی سریع" Style="{StaticResource SectionTitle}"/>
+                    <WrapPanel>
+                        <Button Content="جست‌وجوی خودکار بازی‌ها" Style="{StaticResource PrimaryButton}" Command="{Binding DetectCommand}" Margin="0,0,8,8"/>
+                        <Button Content="فهرست بازی‌ها" Command="{Binding GoGamesCommand}" Margin="0,0,8,8"/>
+                        <Button Content="بررسی به‌روزرسانی برنامه" Command="{Binding CheckUpdatesCommand}" Margin="0,0,8,8"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="آخرین رویدادها" Style="{StaticResource SectionTitle}"/>
+                    <ItemsControl ItemsSource="{Binding Recent}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:LogEntryViewModel}">
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="64"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Time}" Style="{StaticResource Muted}" FlowDirection="LeftToRight" HorizontalAlignment="Right"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Message}" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,101 @@
+<Window x:Class="SonicHotspot.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:SonicHotspot.Presentation;assembly=SonicHotspot.Presentation"
+        xmlns:views="clr-namespace:SonicHotspot.App.Views"
+        Title="{Binding WindowTitle}" Width="1180" Height="760" MinWidth="880" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        FlowDirection="RightToLeft" Language="fa-IR"
+        FontFamily="{StaticResource AppFont}" FontSize="14"
+        Foreground="{DynamicResource TextBrush}" Background="{DynamicResource BgBrush}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        Icon="pack://application:,,,/Assets/app.ico">
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><views:DashboardView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:GamesViewModel}"><views:GamesView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AvailablePatchesViewModel}"><views:AvailablePatchesView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:InstalledViewModel}"><views:InstalledView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:BackupsViewModel}"><views:BackupsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:UpdatesViewModel}"><views:UpdatesView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:LogViewModel}"><views:LogView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AboutViewModel}"><views:AboutView/></DataTemplate>
+
+        <DataTemplate x:Key="NavItemTemplate" DataType="{x:Type vm:PageViewModel}">
+            <StackPanel Orientation="Horizontal" ToolTip="{Binding Title}">
+                <TextBlock Text="{Binding Icon}" Style="{StaticResource IconText}" Width="28" TextAlignment="Center"/>
+                <TextBlock Text="{Binding Title}" Margin="10,0,0,0" VerticalAlignment="Center"
+                           Visibility="{Binding DataContext.IsCompactNav, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- navigation (right side in RTL) -->
+        <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,0,0,0">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Width" Value="236"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsCompactNav}" Value="True">
+                            <Setter Property="Width" Value="76"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="16,20,16,18">
+                    <Image Source="pack://application:,,,/Assets/app.png" Width="38" Height="38"/>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center"
+                                Visibility="{Binding IsCompactNav, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                        <TextBlock Text="Sonic Hotspot" FontWeight="Bold" FontSize="15" FlowDirection="LeftToRight"/>
+                        <TextBlock Text="مدیر فارسی‌ساز" Style="{StaticResource Muted}" FontSize="12"/>
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding Version, StringFormat='نسخه {0}'}" Style="{StaticResource Muted}"
+                           HorizontalAlignment="Center" Margin="0,8,0,14" FontSize="12"
+                           Visibility="{Binding IsCompactNav, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                <ListBox x:Name="NavList" ItemsSource="{Binding Pages}" SelectedItem="{Binding Current, Mode=OneWay}"
+                         ItemTemplate="{StaticResource NavItemTemplate}" ItemContainerStyle="{StaticResource NavItemStyle}"
+                         Background="Transparent" BorderThickness="0" SelectionChanged="NavList_SelectionChanged"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+            </DockPanel>
+        </Border>
+
+        <!-- page host + status bar -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <ContentControl x:Name="PageHost" Grid.Row="0" Content="{Binding Current}" RenderTransformOrigin="0.5,0.5">
+                <ContentControl.RenderTransform>
+                    <TranslateTransform x:Name="PageShift"/>
+                </ContentControl.RenderTransform>
+            </ContentControl>
+            <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="16,6">
+                <TextBlock Text="{Binding Host.StatusMessage}" Style="{StaticResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+            </Border>
+        </Grid>
+
+        <!-- busy overlay -->
+        <Grid Grid.ColumnSpan="2" Background="{DynamicResource OverlayBrush}"
+              Visibility="{Binding Host.IsBusy, Converter={StaticResource BoolToVis}}">
+            <Border Style="{StaticResource Card}" Width="440" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="{Binding Host.Title}" FontSize="18" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding Host.Message}" Style="{StaticResource Muted}" Margin="0,8,0,14" MinHeight="22" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                    <ProgressBar Value="{Binding Host.Percent, Mode=OneWay}"/>
+                    <TextBlock Text="{Binding Host.Percent, StringFormat='{}{0:0}٪'}" Style="{StaticResource Muted}" Margin="0,8,0,0" HorizontalAlignment="Left"/>
+                    <Button Content="لغو" Margin="0,14,0,0" HorizontalAlignment="Right" Command="{Binding Host.CancelCommand}"
+                            Visibility="{Binding Host.CanCancel, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

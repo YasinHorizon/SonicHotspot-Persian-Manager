@@ -1,0 +1,40 @@
+<UserControl x:Class="SonicHotspot.App.Views.UpdatesView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="clr-namespace:SonicHotspot.Presentation;assembly=SonicHotspot.Presentation">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28" MaxWidth="760" HorizontalAlignment="Right">
+            <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="نسخه جدید برنامه از GitHub Releases بررسی می‌شود. فایل دریافتی با SHA-256 منتشرشده تطبیق داده می‌شود." Style="{StaticResource Muted}" Margin="0,0,0,16"/>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="{Binding CurrentVersion, StringFormat='نسخه فعلی: {0}'}" FontSize="16" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource Muted}" Margin="0,6,0,14"/>
+                    <Button Content="بررسی نسخه جدید" Style="{StaticResource PrimaryButton}" Command="{Binding CheckCommand}" HorizontalAlignment="Right" Margin="0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding LatestVersion, StringFormat='نسخه جدید: {0}'}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/>
+                    <TextBlock Text="توضیحات تغییرات" Style="{StaticResource SectionTitle}" Margin="0,12,0,6"/>
+                    <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                        <TextBlock Text="{Binding Notes}" TextWrapping="Wrap" FlowDirection="LeftToRight" TextAlignment="Left"/>
+                    </ScrollViewer>
+                    <WrapPanel Margin="0,14,0,0">
+                        <Button Content="دریافت نصب‌کننده" Style="{StaticResource PrimaryButton}" Command="{Binding DownloadInstallerCommand}" Margin="0,0,8,8"/>
+                        <Button Content="دریافت نسخه قابل حمل" Command="{Binding DownloadPortableCommand}" Margin="0,0,8,8"/>
+                    </WrapPanel>
+                    <TextBlock Text="اگر دکمه‌ای غیرفعال است، یعنی آن فایل در انتشار نیست یا هش SHA-256 آن منتشر نشده است؛ برای امنیت در این حالت دانلود انجام نمی‌شود." Style="{StaticResource Muted}" FontSize="12"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Visibility="{Binding HasDownloaded, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="فایل دریافت‌شده (صحت تأیید شد)" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/>
+                    <TextBlock Text="{Binding DownloadedPath}" Style="{StaticResource LtrText}" FontSize="12" Margin="0,6,0,10"/>
+                    <TextBlock Text="برنامه فایل را خودکار اجرا نمی‌کند. آن را در پوشه نمایش دهید و خودتان اجرا کنید." Style="{StaticResource Muted}" FontSize="12"/>
+                    <Button Content="نمایش در پوشه" Command="{Binding RevealCommand}" HorizontalAlignment="Right" Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
