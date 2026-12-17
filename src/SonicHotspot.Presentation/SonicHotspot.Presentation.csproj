@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SonicHotspot.Presentation</RootNamespace>
+    <AssemblyName>SonicHotspot.Presentation</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SonicHotspot.Core\SonicHotspot.Core.csproj" />
+    <InternalsVisibleTo Include="SonicHotspot.Core.Tests" />
+  </ItemGroup>
+</Project>
