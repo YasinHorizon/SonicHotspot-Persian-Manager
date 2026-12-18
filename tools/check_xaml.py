@@ -113,6 +113,19 @@ for f in sorted(root.rglob("*.xaml")):
         if not re.search(r"partial class " + cls + r"\b", code) and not re.search(r"partial class " + cls + r"\b", (root / "Views" / "Views.xaml.cs").read_text(encoding="utf-8")):
             errors.append(f"{f.name}: partial class {cls} not found")
 
+# commands exposed by view-models but never bound in XAML (= feature without a button)
+bound=set()
+for f in root.rglob("*.xaml"):
+    for m in re.finditer(r"\{Binding\s+([A-Za-z_][\w.]*Command)\b", f.read_text(encoding="utf-8")):
+        bound.add(m.group(1).split(".")[-1])
+used_in_code={"NavigateCommand"}  # MainWindow code-behind drives navigation
+unbound=[]
+for t,props in types.items():
+    if not t.endswith("ViewModel") and t not in ("OperationHost",): continue
+    for name,ty in props.items():
+        if name.endswith("Command") and name not in bound and name not in used_in_code:
+            unbound.append(f"{t}.{name}")
+if unbound: errors.append("commands never bound in any XAML: " + ", ".join(sorted(unbound)))
 print(f"XAML files: {len(list(root.rglob('*.xaml')))}  resource keys: {len(keys)}  bindings resolved: {checked}")
 if errors:
     print("PROBLEMS:"); [print(" -", e) for e in errors]; sys.exit(1)
