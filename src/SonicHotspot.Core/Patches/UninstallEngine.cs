@@ -119,8 +119,7 @@ public sealed class UninstallEngine
                     restored.Add(f.Target);
                     break;
                 case UninstallStep.Delete:
-                    RollbackRunner.ClearReadOnly(full);
-                    File.Delete(full);
+                    RollbackRunner.DeleteFile(full);
                     deleted.Add(f.Target);
                     break;
                 case UninstallStep.PreserveModified:
@@ -142,7 +141,7 @@ public sealed class UninstallEngine
         }
 
         _store.Delete(rec.GameId, rec.PatchId);
-        RollbackRunner.TryDeleteDir(backupRoot);
+        RollbackRunner.TryDeleteDir(backupRoot, _log);
         RollbackRunner.TryDeleteParentsUpTo(backupRoot, _paths.BackupsDir);
         progress?.Report(new(100, "حذف کامل شد."));
         _log.Info($"حذف «{rec.PatchName}» کامل شد؛ {restored.Count} فایل بازگردانده، {deleted.Count} فایل حذف، {preserved.Count} فایل حفظ شد.");
@@ -155,7 +154,7 @@ public sealed class UninstallEngine
         if (!confirmed) throw new SonicException(ErrorCode.NotConfirmed, "این کار بدون تأیید کاربر انجام نمی‌شود.");
         _store.Delete(rec.GameId, rec.PatchId);
         var backupRoot = Path.Combine(_paths.BackupsDir, rec.BackupDir);
-        RollbackRunner.TryDeleteDir(backupRoot);
+        RollbackRunner.TryDeleteDir(backupRoot, _log);
         RollbackRunner.TryDeleteParentsUpTo(backupRoot, _paths.BackupsDir);
         _log.Info($"ثبت نصب «{rec.PatchName}» پاک شد (بدون تغییر فایل‌های بازی).");
     }

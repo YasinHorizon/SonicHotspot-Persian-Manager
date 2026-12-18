@@ -44,7 +44,7 @@ public static class RollbackRunner
             try
             {
                 var tmp = target + TempSuffix;
-                if (File.Exists(tmp)) File.Delete(tmp);
+                DeleteFile(tmp);
 
                 if (e.Action == InstallAction.Replace)
                 {
@@ -62,8 +62,7 @@ public static class RollbackRunner
                 }
                 else if (File.Exists(target) && HashUtil.Eq(await HashUtil.Sha256FileAsync(target), e.NewSha256))
                 {
-                    ClearReadOnly(target);
-                    File.Delete(target);
+                    DeleteFile(target);
                     log?.Info($"فایل افزوده‌شده حذف شد: {e.Target}");
                 }
             }
@@ -85,7 +84,7 @@ public static class RollbackRunner
 
         if (problems.Count == 0)
         {
-            TryDeleteDir(backupRoot);
+            TryDeleteDir(backupRoot, log);
             TryDeleteParentsUpTo(backupRoot, paths.BackupsDir);
         }
         return new RollbackResult(problems.Count == 0, problems);
@@ -95,26 +94,62 @@ public static class RollbackRunner
     {
         Directory.CreateDirectory(Path.GetDirectoryName(target)!);
         var tmp = target + TempSuffix;
-        File.Copy(backup, tmp, overwrite: true);
+        DeleteFile(tmp); // a leftover (possibly read-only) temp file from an interrupted run must not block the copy
+        File.Copy(backup, tmp, overwrite: true); // keeps the original file's attributes (e.g. read-only)
         if (!HashUtil.Eq(await HashUtil.Sha256FileAsync(tmp), expectedSha))
         {
-            File.Delete(tmp);
+            DeleteFile(tmp);
             throw new SonicException(ErrorCode.BackupFailed, "فایل بازگردانی‌شده با نسخه اصلی مطابقت ندارد.");
         }
         if (File.Exists(target)) ClearReadOnly(target);
         File.Move(tmp, target, overwrite: true);
     }
 
-    public static void ClearReadOnly(string file)
+    /// <summary>
+    /// Clears the read-only attribute of a file or folder. File.Copy copies attributes, so a backup of a read-only game
+    /// file is read-only too – and Windows refuses to delete or overwrite read-only files.
+    /// </summary>
+    public static void ClearReadOnly(string path)
     {
-        var a = File.GetAttributes(file);
-        if ((a & FileAttributes.ReadOnly) != 0) File.SetAttributes(file, a & ~FileAttributes.ReadOnly);
+        try
+        {
+            var a = File.GetAttributes(path);
+            if ((a & FileAttributes.ReadOnly) == 0) return;
+            var n = a & ~FileAttributes.ReadOnly;
+            File.SetAttributes(path, n == 0 ? FileAttributes.Normal : n);
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { }
     }
 
-    public static void TryDeleteDir(string dir)
+    /// <summary>Deletes a file (if it exists), clearing the read-only attribute first.</summary>
+    public static void DeleteFile(string path)
     {
-        try { if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        if (!File.Exists(path)) return;
+        ClearReadOnly(path);
+        File.Delete(path);
+    }
+
+    public static void ClearReadOnlyTree(string dir)
+    {
+        foreach (var e in Directory.EnumerateFileSystemEntries(dir, "*", SearchOption.AllDirectories)) ClearReadOnly(e);
+        ClearReadOnly(dir);
+    }
+
+    /// <summary>Deletes a folder tree we own (backups). Returns false – and logs – instead of leaving the failure unnoticed.</summary>
+    public static bool TryDeleteDir(string dir, OperationLog? log = null)
+    {
+        try
+        {
+            if (!Directory.Exists(dir)) return true;
+            ClearReadOnlyTree(dir);
+            Directory.Delete(dir, recursive: true);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            log?.Warn($"پوشه پشتیبان کامل پاک نشد (باید دستی پاک شود): {dir} — {ex.Message}");
+            return false;
+        }
     }
 
     /// <summary>Remove now-empty backup parent folders (game/patch) but never the backups root.</summary>

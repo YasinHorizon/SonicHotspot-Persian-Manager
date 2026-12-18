@@ -28,7 +28,10 @@ public sealed class PatchLibrary
         if (!string.Equals(Path.GetFullPath(zipPath), Path.GetFullPath(dest), PathGuard.PathComparison))
         {
             var tmp = dest + ".tmp";
+            RollbackRunner.DeleteFile(tmp);
             File.Copy(zipPath, tmp, overwrite: true);
+            RollbackRunner.ClearReadOnly(tmp);   // the copy keeps the source's read-only flag; the library must be able to replace/remove it
+            RollbackRunner.ClearReadOnly(dest);  // replacing an older copy
             File.Move(tmp, dest, overwrite: true);
         }
         var meta = new LibraryMeta { Source = source ?? "file", ImportedAt = DateTimeOffset.Now, Sha256 = HashUtil.Sha256FileAsync(dest).GetAwaiter().GetResult() };
@@ -60,6 +63,6 @@ public sealed class PatchLibrary
     public void Remove(LibraryEntry e)
     {
         foreach (var f in new[] { e.PackagePath, e.PackagePath + ".meta.json" })
-            if (File.Exists(f)) File.Delete(f);
+            RollbackRunner.DeleteFile(f);
     }
 }

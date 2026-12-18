@@ -142,6 +142,47 @@ public sealed class TestEnv : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(Root, true); } catch (IOException) { }
+        // best-effort cleanup of the temp folder: read-only files/folders (e.g. restored read-only game files)
+        // must not break it, and a transient lock (antivirus) gets a couple of retries
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            try { TestFs.ForceDelete(Root); return; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Thread.Sleep(50); }
+        }
     }
 }
+
+public static class TestFs
+{
+    /// <summary>Deletes a tree even when it contains read-only files or folders (clears the attribute first, at every level).</summary>
+    public static void ForceDelete(string dir)
+    {
+        if (!Directory.Exists(dir)) return;
+        foreach (var e in Directory.EnumerateFileSystemEntries(dir, "*", SearchOption.AllDirectories)) ClearReadOnly(e);
+        ClearReadOnly(dir);
+        Directory.Delete(dir, recursive: true);
+    }
+
+    public static void ClearReadOnly(string path)
+    {
+        try
+        {
+            var a = File.GetAttributes(path);
+            if ((a & FileAttributes.ReadOnly) == 0) return;
+            var n = a & ~FileAttributes.ReadOnly;
+            File.SetAttributes(path, n == 0 ? FileAttributes.Normal : n);
+        }
+        catch (FileNotFoundException) { }
+        catch (DirectoryNotFoundException) { }
+    }
+
+    public static void MakeReadOnlyBottomUp(string root)
+    {
+        // files first, then folders from the deepest level up (a read-only folder would block changes inside it)
+        foreach (var f in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)) File.SetAttributes(f, FileAttributes.ReadOnly);
+        foreach (var d in Directory.EnumerateDirectories(root, "*", SearchOption.AllDirectories).OrderByDescending(x => x.Length))
+            File.SetAttributes(d, FileAttributes.ReadOnly);
+        File.SetAttributes(root, FileAttributes.ReadOnly);
+    }
+}
+

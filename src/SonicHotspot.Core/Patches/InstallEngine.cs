@@ -309,7 +309,7 @@ public sealed class InstallEngine
 
     static void TryDelete(string file)
     {
-        try { if (File.Exists(file)) File.Delete(file); }
+        try { RollbackRunner.DeleteFile(file); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 }
