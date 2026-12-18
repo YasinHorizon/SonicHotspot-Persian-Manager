@@ -1,0 +1,120 @@
+name: Build artifacts (dev)
+
+# Builds EXE, installer and portable zip from dev and smoke-tests them on two Windows images.
+# Nothing is published or released here: files are only attached to the workflow run (14 days).
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: artifacts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Version
+        shell: pwsh
+        run: |
+          $v = "0.1.0-dev.${{ github.run_number }}"
+          "APP_VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Test (core + view-models)
+        run: dotnet test tests/SonicHotspot.Core.Tests -c Release
+
+      - name: Publish (self-contained win-x64, single file)
+        run: >
+          dotnet publish src/SonicHotspot.App/SonicHotspot.App.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -p:Version=$env:APP_VERSION -o publish
+
+      - name: Portable zip (exe + portable.flag + readme)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts, portable | Out-Null
+          Copy-Item publish\SonicHotspotPersianManager.exe portable\
+          New-Item -ItemType File -Force portable\portable.flag | Out-Null
+          @"
+          نسخه قابل حمل Sonic Hotspot Persian Manager
+          - فایل portable.flag کنار برنامه باید بماند؛ با وجود آن، همه داده‌ها (تنظیمات، پشتیبان‌ها، گزارش‌ها) در پوشه Data کنار برنامه ذخیره می‌شوند.
+          - پوشه را در جایی قرار دهید که برنامه اجازه نوشتن داشته باشد (نه داخل Program Files).
+          - اگر پوشه Data قابل نوشتن نباشد، برنامه به‌طور خودکار از پوشه کاربر ویندوز استفاده می‌کند.
+          "@ | Out-File -FilePath portable\README-portable.txt -Encoding utf8BOM
+          Compress-Archive -Path portable\* -DestinationPath "artifacts\SonicHotspotPersianManager-$env:APP_VERSION-portable.zip"
+
+      - name: Installer (Inno Setup, Farsi)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:APP_VERSION" installer\SonicHotspotPersianManager.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+
+      - name: SHA-256 files
+        shell: pwsh
+        run: |
+          Get-ChildItem artifacts -File | Where-Object { $_.Extension -in '.exe', '.zip' } | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($_.Name)" | Out-File -FilePath "$($_.FullName).sha256" -Encoding ascii
+          }
+          Get-ChildItem artifacts | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: artifacts/*
+          retention-days: 14
+
+  smoke:
+    name: Smoke test (${{ matrix.os }})
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # windows-2022 is the closest hosted image to Windows 10 (same code base); windows-latest is the newest
+        os: [windows-2022, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-build
+          path: artifacts
+
+      - name: Verify SHA-256 files
+        shell: pwsh
+        run: |
+          Get-ChildItem artifacts -Filter *.sha256 | ForEach-Object {
+            $expected = (Get-Content $_.FullName).Split(' ')[0]
+            $file = Join-Path artifacts ($_.Name -replace '\.sha256$', '')
+            $actual = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
+            if ($actual -ne $expected) { throw "Checksum mismatch: $file" }
+            Write-Host "OK  $($_.Name)"
+          }
+
+      - name: Portable build starts and keeps its data next to itself
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem artifacts -Filter *-portable.zip | Select-Object -First 1
+          $dir = Join-Path $env:RUNNER_TEMP 'portable'
+          Expand-Archive $zip.FullName $dir
+          if (-not (Test-Path "$dir\portable.flag")) { throw 'portable.flag missing in the zip' }
+          ./tools/ci/smoke-run.ps1 -Exe "$dir\SonicHotspotPersianManager.exe" -Seconds 12
+          if (-not (Test-Path "$dir\Data\installs")) { throw 'portable Data folder was not created next to the exe' }
+
+      - name: "Installer: silent install, run, silent uninstall"
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem artifacts -Filter *-setup.exe | Select-Object -First 1
+          ./tools/ci/test-installer.ps1 -Setup $setup.FullName -InstallDir (Join-Path $env:RUNNER_TEMP 'SonicInstall')

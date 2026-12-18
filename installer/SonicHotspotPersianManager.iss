@@ -24,7 +24,7 @@ WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
+PrivilegesRequiredOverridesAllowed=dialog commandline
 ; the app keeps backups of original game files in %LocalAppData%\SonicHotspot – uninstalling the app never deletes them
 
 [Languages]

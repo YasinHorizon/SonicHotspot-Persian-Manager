@@ -36,7 +36,11 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force artifacts | Out-Null
-          Compress-Archive -Path publish\SonicHotspotPersianManager.exe -DestinationPath "artifacts\SonicHotspotPersianManager-$env:APP_VERSION-portable.zip"
+          New-Item -ItemType Directory -Force portable | Out-Null
+          Copy-Item publish\SonicHotspotPersianManager.exe portable\
+          New-Item -ItemType File -Force portable\portable.flag | Out-Null
+          "نسخه قابل حمل: فایل portable.flag کنار برنامه بماند؛ داده‌ها در پوشه Data کنار برنامه ذخیره می‌شوند." | Out-File -FilePath portable\README-portable.txt -Encoding utf8BOM
+          Compress-Archive -Path portable\* -DestinationPath "artifacts\SonicHotspotPersianManager-$env:APP_VERSION-portable.zip"
 
       - name: Installer (Inno Setup)
         shell: pwsh

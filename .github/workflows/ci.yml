@@ -39,3 +39,32 @@ jobs:
         with:
           name: test-results-${{ matrix.os }}
           path: TestResults/*.trx
+
+  ui-tests:
+    # Real WPF window on Windows: all 9 pages, every button, theme switch, real clicks, screenshots.
+    name: UI tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: UI tests
+        env:
+          SONIC_SCREENSHOTS: ${{ github.workspace }}/screenshots
+        run: dotnet test tests/SonicHotspot.App.Tests -c Release --logger "trx;LogFileName=ui-test-results.trx" --results-directory TestResults
+      - name: Upload screenshots and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-${{ matrix.os }}
+          path: |
+            screenshots/*.png
+            TestResults/*.trx
+          if-no-files-found: warn
+
