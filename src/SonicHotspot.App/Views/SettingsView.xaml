@@ -27,6 +27,7 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="پوشه‌های داده" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="{Binding DataModeText}" Style="{StaticResource Muted}" Margin="0,0,0,8"/>
                     <TextBlock Text="{Binding DataFolder}" Style="{StaticResource LtrText}" FontSize="12"/>
                     <TextBlock Text="برای افزودن بازی جدید (بدون تغییر برنامه) فایل JSON تعریف بازی را در پوشه زیر بگذارید:" Style="{StaticResource Muted}" Margin="0,10,0,4"/>
                     <TextBlock Text="{Binding UserGamesFolder}" Style="{StaticResource LtrText}" FontSize="12"/>

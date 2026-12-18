@@ -19,7 +19,7 @@ public partial class DialogWindow : Window
         {
             MessageKind.Success => ("\uE73E", (Brush)FindResource("SuccessBrush")),
             MessageKind.Warning => ("\uE7BA", (Brush)FindResource("WarnBrush")),
-            MessageKind.Error => ("\uEA39", (Brush)FindResource("DangerBrush")),
+            MessageKind.Error => ("\uE711", (Brush)FindResource("DangerBrush")),
             _ => ("\uE946", (Brush)FindResource("AccentBrush")),
         };
 

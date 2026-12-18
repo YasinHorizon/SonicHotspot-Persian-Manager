@@ -21,6 +21,9 @@ public sealed class SettingsViewModel : PageViewModel
     public string ErrorText { get => _error; private set { if (Set(ref _error, value)) Raise(nameof(HasError)); } }
     public bool HasError => ErrorText.Length > 0;
     public string DataFolder => _svc.Paths.Root;
+    public string DataModeText => _svc.Paths.IsPortable
+        ? "حالت قابل حمل: همه داده‌ها (تنظیمات، پشتیبان‌ها، گزارش‌ها) کنار برنامه در پوشه Data ذخیره می‌شوند. هنگام جابه‌جایی، پوشه Data را هم ببرید."
+        : "داده‌ها (تنظیمات، پشتیبان‌ها، گزارش‌ها) در پوشه کاربر ویندوز ذخیره می‌شوند و با حذف برنامه پاک نمی‌شوند.";
     public string UserGamesFolder => _svc.Paths.UserGamesDir;
 
     public RelayCommand SaveCommand { get; }

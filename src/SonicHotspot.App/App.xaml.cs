@@ -33,7 +33,7 @@ public partial class App : Application
         var dialogs = new DialogService();
         try
         {
-            _svc = new ManagerService(AppPaths.Default(), GetVersion());
+            _svc = new ManagerService(AppPaths.Resolve(Path.GetDirectoryName(Environment.ProcessPath)), GetVersion());
         }
         catch (Exception ex) when (ex is SonicException or IOException or UnauthorizedAccessException)
         {

@@ -15,11 +15,47 @@ public sealed class AppPaths
     public string LibraryDir => Path.Combine(Root, "library");
     public string DownloadsDir => Path.Combine(Root, "downloads");
 
-    public AppPaths(string root) => Root = Path.GetFullPath(root);
+    /// <summary>True when all data lives next to the program (portable zip).</summary>
+    public bool IsPortable { get; }
+
+    public const string PortableFlagFile = "portable.flag";
+
+    public AppPaths(string root, bool isPortable = false)
+    {
+        Root = Path.GetFullPath(root);
+        IsPortable = isPortable;
+    }
 
     public static AppPaths Default() => new(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "SonicHotspot", "PersianManager"));
+
+    /// <summary>
+    /// Portable mode: if a "portable.flag" file sits next to the program and its "Data" folder is writable,
+    /// everything (settings, backups, logs) is stored there. Otherwise the normal per-user folder is used.
+    /// </summary>
+    public static AppPaths Resolve(string? programDirectory)
+    {
+        if (!string.IsNullOrEmpty(programDirectory) && File.Exists(Path.Combine(programDirectory, PortableFlagFile)))
+        {
+            var data = Path.Combine(programDirectory, "Data");
+            if (IsWritable(data)) return new AppPaths(data, isPortable: true);
+        }
+        return Default();
+    }
+
+    static bool IsWritable(string dir)
+    {
+        try
+        {
+            Directory.CreateDirectory(dir);
+            var probe = Path.Combine(dir, ".write-test-" + Guid.NewGuid().ToString("N"));
+            File.WriteAllText(probe, "x");
+            File.Delete(probe);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
 
     public void EnsureCreated()
     {
