@@ -3,7 +3,7 @@
                     xmlns:conv="clr-namespace:SonicHotspot.App.Converters"
                     xmlns:vm="clr-namespace:SonicHotspot.Presentation;assembly=SonicHotspot.Presentation">
 
-    <FontFamily x:Key="AppFont">/Fonts/#Vazirmatn, Segoe UI, Tahoma</FontFamily>
+    <FontFamily x:Key="AppFont">pack://application:,,,/SonicHotspotPersianManager;component/Fonts/#Vazirmatn</FontFamily>
     <FontFamily x:Key="IconFont">Segoe MDL2 Assets</FontFamily>
 
     <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>

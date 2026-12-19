@@ -5,7 +5,7 @@
             <Border Style="{StaticResource Card}" Margin="0,12,0,16">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
-                        <Image Source="pack://application:,,,/Assets/app.png" Width="64" Height="64"/>
+                        <Image Source="pack://application:,,,/SonicHotspotPersianManager;component/Assets/app.png" Width="64" Height="64"/>
                         <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="{Binding ProductName}" FontSize="20" FontWeight="Bold" FlowDirection="LeftToRight" HorizontalAlignment="Right"/>
                             <TextBlock Text="{Binding Version, StringFormat='نسخه {0}'}" Style="{StaticResource Muted}"/>

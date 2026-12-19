@@ -96,7 +96,13 @@ public partial class App : Application
     public static void ApplyTheme(string theme)
     {
         IsDarkTheme = theme != "light";
-        var uri = new Uri(IsDarkTheme ? "Themes/Dark.xaml" : "Themes/Light.xaml", UriKind.Relative);
+        // Always resolve theme dictionaries from this assembly. A relative URI such as
+        // "Themes/Dark.xaml" is resolved against the host application; this breaks when the
+        // WPF app is hosted by the separate UI-test assembly.
+        var assemblyName = typeof(App).Assembly.GetName().Name
+            ?? throw new InvalidOperationException("Could not determine the WPF resource assembly name.");
+        var themeFile = IsDarkTheme ? "Dark.xaml" : "Light.xaml";
+        var uri = new Uri($"pack://application:,,,/{assemblyName};component/Themes/{themeFile}", UriKind.Absolute);
         Current.Resources.MergedDictionaries[0] = new ResourceDictionary { Source = uri };
         if (Current.MainWindow is { } w) WindowChrome.ApplyTheme(w, IsDarkTheme);
     }

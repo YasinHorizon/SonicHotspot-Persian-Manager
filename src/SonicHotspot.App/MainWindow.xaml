@@ -9,7 +9,7 @@
         FontFamily="{StaticResource AppFont}" FontSize="14"
         Foreground="{DynamicResource TextBrush}" Background="{DynamicResource BgBrush}"
         UseLayoutRounding="True" SnapsToDevicePixels="True"
-        Icon="pack://application:,,,/Assets/app.ico">
+        Icon="pack://application:,,,/SonicHotspotPersianManager;component/Assets/app.ico">
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><views:DashboardView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:GamesViewModel}"><views:GamesView/></DataTemplate>
@@ -50,7 +50,7 @@
             </Border.Style>
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="16,20,16,18">
-                    <Image Source="pack://application:,,,/Assets/app.png" Width="38" Height="38"/>
+                    <Image Source="pack://application:,,,/SonicHotspotPersianManager;component/Assets/app.png" Width="38" Height="38"/>
                     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center"
                                 Visibility="{Binding IsCompactNav, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
                         <TextBlock Text="Sonic Hotspot" FontWeight="Bold" FontSize="15" FlowDirection="LeftToRight"/>

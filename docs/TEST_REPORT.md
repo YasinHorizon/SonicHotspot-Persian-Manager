@@ -46,3 +46,18 @@
 - `App.OnUnhandled` خطای گزارش‌دهی ثانویه را مهار می‌کند و استثنای اصلی را در گزارش نگه می‌دارد.
 
 این تغییرات هنوز روی Windows build/test نشده‌اند. نتیجه فقط پس از CI بعدی قابل تأیید است.
+
+
+## تشخیص UI Tests پس از commit `4fe464a` (2026-12-19)
+
+لاگ Windows UI Tests اکنون تست‌ها را واقعاً اجرا کرده است: `Failed: 8, Passed: 1, Total: 9`. Build برنامه و تست‌پروژه موفق بودند؛ شکست داخل Facts رخ داد.
+
+دو علت مستقیم در لاگ دیده شد:
+- هفت تستی که `UiHarness` را می‌ساختند با `System.IO.IOException: Cannot locate resource 'themes/dark.xaml'` شکست خوردند. `App.ApplyTheme` از URI نسبی `Themes/Dark.xaml` استفاده می‌کرد. در تست‌ها `Application` متعلق به اسمبلی آزمون است، بنابراین WPF منبع را در اسمبلی میزبان به‌جای اسمبلی برنامه جست‌وجو می‌کرد.
+- آزمون `Persian_font_resolves_to_Vazirmatn_and_has_Persian_glyphs` فقط `Segoe UI` را پیدا کرد؛ URI فونت `/Fonts/#Vazirmatn` نیز به اسمبلی میزبان آزمون وابسته بود و منبع فونت برنامه را بارگیری نکرد.
+
+اصلاح محلی آماده‌شده:
+- Themeهای Dark/Light، Styles، فونت Vazirmatn و منابع تصویری/آیکن برنامه از Pack URI صریح و اسمبلی‌دار `SonicHotspotPersianManager` استفاده می‌کنند.
+- تست‌های موجود به قوت خود باقی مانده‌اند؛ هیچ تستی حذف یا غیرفعال نشده است. تست Theme و تست Font همان رفتار را بررسی می‌کنند و پس از Push باید روی هر دو Runner اجرا شوند.
+
+وضعیت: **در انتظار Windows CI**. این محیط فاقد .NET SDK و WPF است؛ بنابراین Build یا اجرای واقعی تست‌ها از اینجا ممکن نبود. نتیجه موفق فقط پس از سبز شدن `ui-tests` در GitHub Actions اعلام می‌شود.
