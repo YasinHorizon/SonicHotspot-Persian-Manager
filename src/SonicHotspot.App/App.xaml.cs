@@ -63,8 +63,26 @@ public partial class App : Application
 
     void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
+        // Always mark the dispatcher exception handled before reporting it. Reporting itself
+        // must never throw and replace the exception that brought us here.
         e.Handled = true;
-        Report(new DialogService(), e.Exception);
+        try
+        {
+            Report(new DialogService(), e.Exception);
+        }
+        catch (Exception reportError)
+        {
+            var combined = new AggregateException("The application failed while reporting an unhandled UI exception.", e.Exception, reportError);
+            try { _svc?.Log.Error("خطا هنگام گزارش خطای مدیریت‌نشده", combined); } catch { /* last-resort logging must not crash the dispatcher */ }
+            System.Diagnostics.Trace.WriteLine(combined);
+            try
+            {
+                MessageBox.Show("برنامه با خطای غیرمنتظره روبه‌رو شد:\n" + e.Exception.Message,
+                    "Sonic Hotspot Persian Manager", MessageBoxButton.OK, MessageBoxImage.Error, MessageBoxResult.OK,
+                    MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign);
+            }
+            catch { /* the desktop may be shutting down */ }
+        }
     }
 
     void Report(IDialogService dialogs, Exception ex)

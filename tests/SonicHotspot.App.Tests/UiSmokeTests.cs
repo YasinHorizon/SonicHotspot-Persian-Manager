@@ -1,4 +1,5 @@
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
@@ -6,6 +7,7 @@ using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Media;
 using SonicHotspot.App.Views;
+using SonicHotspot.App.Services;
 using SonicHotspot.Core;
 using SonicHotspot.Presentation;
 using Xunit;
@@ -176,6 +178,35 @@ public class UiSmokeTests(WpfFixture fx)
             await WaitUntil(() => !h.Vm.Host.IsBusy);
             Assert.Equal("original", File.ReadAllText(Path.Combine(h.GameDir, "data", "fa.bin")));
             Assert.False(File.Exists(Path.Combine(h.GameDir, "data", "extra", "extra.txt")));
+        });
+    }
+
+    [Fact(Timeout = 120_000)]
+    public async Task Dialog_service_only_uses_a_main_window_after_it_is_shown()
+    {
+        await fx.RunAsync(() =>
+        {
+            var app = Application.Current;
+            var previous = app.MainWindow;
+            var candidate = new Window { Width = 240, Height = 120, ShowInTaskbar = false };
+            var ownerProperty = typeof(DialogService).GetProperty("Owner", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.NotNull(ownerProperty);
+
+            try
+            {
+                app.MainWindow = candidate;
+                Assert.Null(ownerProperty!.GetValue(null));
+
+                candidate.Show();
+                Assert.Same(candidate, ownerProperty.GetValue(null));
+            }
+            finally
+            {
+                candidate.Close();
+                app.MainWindow = previous;
+            }
+
+            return Task.CompletedTask;
         });
     }
 
