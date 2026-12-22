@@ -9,3 +9,5 @@ TestResults/
 *.log
 *.sfa-tmp
 .idea/
+**/dist/
+*.building

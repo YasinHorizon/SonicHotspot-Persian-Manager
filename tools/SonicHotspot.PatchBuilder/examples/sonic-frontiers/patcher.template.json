@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "id": "sonic-frontiers-persian",
+  "name": "فارسی‌ساز Sonic Frontiers",
+  "version": "1.0.1",
+  "gameId": "sonic-frontiers",
+  "author": "Sonic Hotspot Research & Development Group (SHRDG)",
+  "description": "فارسی‌ساز Sonic Frontiers ساخته Sonic Hotspot Research & Development Group (SHRDG). این بسته متن‌های انگلیسی، زیرنویس‌ها، رابط کاربری و فونت‌های فارسی را جایگزین می‌کند. فایل‌های اصلی پیش از نصب پشتیبان‌گیری و هنگام حذف بازیابی می‌شوند. نسخه دقیق بازیِ آزمایش‌شده و هش فایل‌های اصلی در این بسته ثبت نشده است؛ سازگاری پیش از نصب نیازمند تأیید صریح کاربر خواهد بود.",
+  "releaseDate": "2026-12-22",
+  "compatibleGameVersions": [
+    "*"
+  ],
+  "requiredGameFiles": [
+    "SonicFrontiers.exe"
+  ],
+  "sourceDirectory": "payload",
+  "originalGameDirectory": "clean-game",
+  "captureOriginalHashes": false,
+  "files": [
+    {
+      "source": "raw/dlc/dlcmhr/dlcmhr_text_en.pac",
+      "target": "image/x64/raw/dlc/dlcmhr/dlcmhr_text_en.pac",
+      "action": "replace",
+      "originalSha256": []
+    },
+    {
+      "source": "raw/scalablefont/scalablefont.pac",
+      "target": "image/x64/raw/scalablefont/scalablefont.pac",
+      "action": "replace",
+      "originalSha256": []
+    },
+    {
+      "source": "raw/text/text_RichPresence_en.pac",
+      "target": "image/x64/raw/text/text_RichPresence_en.pac",
+      "action": "replace",
+      "originalSha256": []
+    },
+    {
+      "source": "raw/text/text_caption_en.pac",
+      "target": "image/x64/raw/text/text_caption_en.pac",
+      "action": "replace",
+      "originalSha256": []
+    },
+    {
+      "source": "raw/text/text_common_en.pac",
+      "target": "image/x64/raw/text/text_common_en.pac",
+      "action": "replace",
+      "originalSha256": []
+    },
+    {
+      "source": "raw/text/text_dlc_common_en.pac",
+      "target": "image/x64/raw/text/text_dlc_common_en.pac",
+      "action": "replace",
+      "originalSha256": []
+    },
+    {
+      "source": "raw/text/text_minigame_en.pac",
+      "target": "image/x64/raw/text/text_minigame_en.pac",
+      "action": "replace",
+      "originalSha256": []
+    },
+    {
+      "source": "raw/text/text_objective_en.pac",
+      "target": "image/x64/raw/text/text_objective_en.pac",
+      "action": "replace",
+      "originalSha256": []
+    },
+    {
+      "source": "raw/text/text_skill_en.pac",
+      "target": "image/x64/raw/text/text_skill_en.pac",
+      "action": "replace",
+      "originalSha256": []
+    },
+    {
+      "source": "raw/ui/ui_common.pac",
+      "target": "image/x64/raw/ui/ui_common.pac",
+      "action": "replace",
+      "originalSha256": []
+    },
+    {
+      "source": "raw/ui/ui_gamemodefishing.pac",
+      "target": "image/x64/raw/ui/ui_gamemodefishing.pac",
+      "action": "replace",
+      "originalSha256": []
+    },
+    {
+      "source": "raw/ui/ui_gamemodeinitialize.pac",
+      "target": "image/x64/raw/ui/ui_gamemodeinitialize.pac",
+      "action": "replace",
+      "originalSha256": []
+    },
+    {
+      "source": "raw/ui/ui_gamemodestage.pac",
+      "target": "image/x64/raw/ui/ui_gamemodestage.pac",
+      "action": "replace",
+      "originalSha256": []
+    },
+    {
+      "source": "raw/ui/ui_gamemodetitle_en.pac",
+      "target": "image/x64/raw/ui/ui_gamemodetitle_en.pac",
+      "action": "replace",
+      "originalSha256": []
+    }
+  ]
+}

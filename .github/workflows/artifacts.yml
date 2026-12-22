@@ -39,6 +39,22 @@ jobs:
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
           -p:Version=$env:APP_VERSION -o publish
 
+      - name: Publish Patch Builder (self-contained win-x64)
+        run: >
+          dotnet publish tools/SonicHotspot.PatchBuilder/SonicHotspot.PatchBuilder.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -p:Version=$env:APP_VERSION -o patch-builder-publish
+
+      - name: Patch Builder zip (exe + Persian guide + Sonic Frontiers template)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts, patch-builder-package, patch-builder-package\examples\sonic-frontiers | Out-Null
+          Copy-Item patch-builder-publish\* patch-builder-package\
+          Copy-Item tools\SonicHotspot.PatchBuilder\README.md patch-builder-package\README-PatchBuilder.md
+          Copy-Item docs\PATCH_BUILDER.md patch-builder-package\PATCH_BUILDER-FA.md
+          Copy-Item tools\SonicHotspot.PatchBuilder\examples\sonic-frontiers\* patch-builder-package\examples\sonic-frontiers\
+          Compress-Archive -Path patch-builder-package\* -DestinationPath "artifacts\SonicHotspotPatchBuilder-$env:APP_VERSION.zip"
+
       - name: Portable zip (exe + portable.flag + readme)
         shell: pwsh
         run: |
@@ -102,6 +118,21 @@ jobs:
             if ($actual -ne $expected) { throw "Checksum mismatch: $file" }
             Write-Host "OK  $($_.Name)"
           }
+
+      - name: Patch Builder starts and creates a workspace
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem artifacts -Filter 'SonicHotspotPatchBuilder-*.zip' | Select-Object -First 1
+          $dir = Join-Path $env:RUNNER_TEMP 'patch-builder'
+          Expand-Archive $zip.FullName $dir
+          $exe = Join-Path $dir 'SonicHotspot.PatchBuilder.exe'
+          & $exe --help
+          if ($LASTEXITCODE -ne 0) { throw 'Patch Builder help command failed' }
+          $workspace = Join-Path $env:RUNNER_TEMP 'patch-builder-smoke'
+          & $exe init $workspace
+          if ($LASTEXITCODE -ne 0) { throw 'Patch Builder init command failed' }
+          if (-not (Test-Path "$workspace\patcher.json")) { throw 'patcher.json was not created' }
+          if (-not (Test-Path "$workspace\payload")) { throw 'payload folder was not created' }
 
       - name: Portable build starts and keeps its data next to itself
         shell: pwsh

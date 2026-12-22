@@ -33,3 +33,7 @@ See [docs/PACKAGE_FORMAT.md](docs/PACKAGE_FORMAT.md) (Persian).
 ## Legal
 
 No copyrighted games or files are stored in this repository – only the application source and authorized localisation packages.
+
+## Patch creator tool
+
+Use `tools/SonicHotspot.PatchBuilder` to build validated patch ZIPs, `manifest.json`, the Release `patches.json` index, and SHA-256 files. See [`docs/PATCH_BUILDER.md`](docs/PATCH_BUILDER.md) for instructions.
