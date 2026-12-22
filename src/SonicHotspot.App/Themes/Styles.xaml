@@ -315,6 +315,8 @@
                     </Border>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center" MinWidth="130">
+                    <Button Content="دریافت از GitHub" Style="{StaticResource PrimaryButton}" Margin="0,0,0,8"
+                            Command="{Binding DownloadCommand}" Visibility="{Binding CanDownload, Converter={StaticResource BoolToVis}}"/>
                     <Button Content="نصب" Style="{StaticResource PrimaryButton}" Margin="0,0,0,8"
                             Command="{Binding InstallCommand}" Visibility="{Binding CanInstall, Converter={StaticResource BoolToVis}}"/>
                     <Button Content="به‌روزرسانی" Style="{StaticResource PrimaryButton}" Margin="0,0,0,8"

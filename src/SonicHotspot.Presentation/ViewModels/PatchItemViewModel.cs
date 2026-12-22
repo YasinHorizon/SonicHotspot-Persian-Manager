@@ -21,11 +21,13 @@ public sealed class PatchItemViewModel : ObservableObject
         PatchState.UpdateAvailable => $"به‌روزرسانی موجود (نصب‌شده: {Offer.Installed!.PatchVersion})",
         _ => Offer.IsAvailable ? "نصب نشده" : "فایل بسته موجود نیست",
     };
-    public bool CanInstall => Offer.State == PatchState.NotInstalled && Offer.IsAvailable;
-    public bool CanUpdate => Offer.State == PatchState.UpdateAvailable && Offer.IsAvailable;
+    public bool CanDownload => Offer.Remote is not null;
+    public bool CanInstall => Offer.State == PatchState.NotInstalled && Offer.Local is not null && Offer.Remote is null;
+    public bool CanUpdate => Offer.State == PatchState.UpdateAvailable && Offer.Local is not null && Offer.Remote is null;
     public bool CanUninstall => Offer.Installed is not null;
     public bool CanRemoveFromLibrary => Offer.Local is not null && Offer.Installed is null;
 
+    public AsyncRelayCommand DownloadCommand { get; }
     public AsyncRelayCommand InstallCommand { get; }
     public AsyncRelayCommand UpdateCommand { get; }
     public AsyncRelayCommand UninstallCommand { get; }
@@ -34,6 +36,7 @@ public sealed class PatchItemViewModel : ObservableObject
     public PatchItemViewModel(PatchOffer offer, string gameName, OperationHost host, PatchWorkflow wf, Func<Task> reload)
     {
         Offer = offer; GameName = gameName;
+        DownloadCommand = new(async () => { await wf.DownloadToLibraryAsync(offer); await reload(); }, () => !host.IsBusy && CanDownload);
         InstallCommand = new(async () => { await wf.InstallAsync(offer); await reload(); }, () => !host.IsBusy && CanInstall);
         UpdateCommand = new(async () => { await wf.UpdateAsync(offer); await reload(); }, () => !host.IsBusy && CanUpdate);
         UninstallCommand = new(async () => { await wf.UninstallAsync(offer.Installed!); await reload(); }, () => !host.IsBusy && CanUninstall);

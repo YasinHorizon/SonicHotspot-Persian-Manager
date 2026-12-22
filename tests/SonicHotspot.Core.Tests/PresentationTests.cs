@@ -73,6 +73,105 @@ sealed class UiEnv : IDisposable
 public class PresentationTests
 {
     [Fact]
+    public async Task Remote_patch_can_be_downloaded_without_a_game_path_or_touching_game_files()
+    {
+        byte[] packageBytes;
+        using (var source = new TestEnv())
+        {
+            var packagePath = source.Package(b => b.Replace("data/loc/fa.bin", "remote-content"), "remote.zip");
+            packageBytes = File.ReadAllBytes(packagePath);
+        }
+
+        var sha = T.Sha(packageBytes);
+        const string repo = "someone/patches";
+        const string indexUrl = "https://github.com/someone/patches/releases/download/v1.0.0/patches.json";
+        const string packageUrl = "https://github.com/someone/patches/releases/download/v1.0.0/fa-test-1.0.0.zip";
+
+        using var ui = new UiEnv(http: request =>
+        {
+            var url = request.RequestUri!.ToString();
+            if (url.StartsWith("https://api.github.com/repos/" + repo + "/releases", StringComparison.Ordinal))
+            {
+                var releases = new object[]
+                {
+                    new
+                    {
+                        tag_name = "v1.0.0",
+                        draft = false,
+                        prerelease = false,
+                        assets = new object[]
+                        {
+                            new { name = "patches.json", size = 128, browser_download_url = indexUrl },
+                            new { name = "fa-test-1.0.0.zip", size = packageBytes.Length, browser_download_url = packageUrl },
+                        },
+                    },
+                };
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(JsonSerializer.Serialize(releases), Encoding.UTF8, "application/json"),
+                };
+            }
+
+            if (url == indexUrl)
+            {
+                var index = new
+                {
+                    schemaVersion = 1,
+                    patches = new object[]
+                    {
+                        new
+                        {
+                            id = "fa-test",
+                            name = "فارسی‌ساز آزمایشی",
+                            gameId = "sonic-test",
+                            version = "1.0.0",
+                            compatibleGameVersions = new[] { "*" },
+                            description = "بسته آزمایشی آنلاین",
+                            asset = "fa-test-1.0.0.zip",
+                            sha256 = sha,
+                            size = packageBytes.Length,
+                        },
+                    },
+                };
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(JsonSerializer.Serialize(index), Encoding.UTF8, "application/json"),
+                };
+            }
+
+            if (url == packageUrl)
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(packageBytes) };
+
+            return new HttpResponseMessage(HttpStatusCode.NotFound);
+        });
+
+        ui.Svc.Settings.Current.PatchRepository = repo;
+        ui.Svc.Settings.Save();
+        var originalGameFiles = ui.Env.Snapshot();
+
+        await ui.Main.Available.RefreshOnlineCommand.ExecuteAsync();
+
+        var remote = Assert.Single(ui.Main.Available.Items);
+        Assert.True(remote.CanDownload);
+        Assert.False(remote.CanInstall);
+        Assert.Null(ui.Svc.Registry.Get("sonic-test"));
+
+        await remote.DownloadCommand.ExecuteAsync();
+
+        var downloaded = Assert.Single(ui.Svc.Library.List());
+        Assert.Equal("fa-test", downloaded.Manifest.Id);
+        Assert.Equal("1.0.0", downloaded.Manifest.Version);
+        Assert.StartsWith("github:", downloaded.Source);
+        Assert.Equal(originalGameFiles.OrderBy(x => x.Key), ui.Env.Snapshot().OrderBy(x => x.Key));
+        Assert.Contains(ui.Dialogs.Messages, message => message.Kind == MessageKind.Success);
+
+        var local = Assert.Single(ui.Main.Available.Items);
+        Assert.False(local.CanDownload);
+        Assert.True(local.CanInstall);
+        Assert.Equal("کتابخانه محلی", local.SourceText);
+    }
+
+    [Fact]
     public async Task Detect_finds_game_in_steam_and_configures_the_path()
     {
         var root = Path.Combine(Path.GetTempPath(), "sfa-steam-" + Guid.NewGuid().ToString("N"));

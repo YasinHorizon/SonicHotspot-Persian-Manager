@@ -17,6 +17,19 @@ public sealed class PatchWorkflow
         _svc = svc; _dialogs = dialogs; _host = host;
     }
 
+    /// <summary>Downloads a remote package into the local library without touching game files.</summary>
+    public async Task DownloadToLibraryAsync(PatchOffer offer)
+    {
+        if (offer.Remote is null) return;
+        var entry = await EnsureLocalAsync(offer);
+        if (entry is null) return;
+
+        _host.Notify($"بسته «{entry.Manifest.Name}» نسخه {entry.Manifest.Version} دریافت و به کتابخانه افزوده شد.");
+        _dialogs.ShowMessage("دریافت انجام شد",
+            $"«{entry.Manifest.Name}» از GitHub دریافت و صحت SHA-256 آن بررسی شد. برای نصب، مسیر بازی را مشخص کنید و سپس دکمه نصب را بزنید.",
+            MessageKind.Success);
+    }
+
     public async Task InstallAsync(PatchOffer offer)
     {
         var game = _svc.RequireGame(offer.GameId);
