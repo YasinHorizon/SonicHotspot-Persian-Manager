@@ -84,6 +84,32 @@ public class InstallTests
     }
 
     [Fact]
+    public async Task Universal_wildcard_does_not_prove_compatibility_without_original_hashes()
+    {
+        using var env = new TestEnv();
+        env.Versions.Version = "1.4.2";
+        var zip = env.Package(b => { b.CompatibleVersions.Add("*"); b.Replace("data/loc/fa.bin", "x"); });
+
+        var e = await T.Fails(() => env.InstallZip(zip));
+        Assert.Equal(ErrorCode.Unverifiable, e.Code);
+        Assert.Equal("original-fa", File.ReadAllText(env.GamePath("data/loc/fa.bin")));
+
+        await env.InstallZip(zip, new InstallOptions { AllowUnverifiedCompatibility = true });
+        Assert.Equal("x", File.ReadAllText(env.GamePath("data/loc/fa.bin")));
+    }
+
+    [Fact]
+    public async Task Specific_compatible_version_pattern_proves_compatibility_when_it_matches()
+    {
+        using var env = new TestEnv();
+        env.Versions.Version = "1.4.2";
+        var zip = env.Package(b => { b.CompatibleVersions.Add("1.*"); b.Replace("data/loc/fa.bin", "x"); });
+
+        await env.InstallZip(zip);
+        Assert.Equal("x", File.ReadAllText(env.GamePath("data/loc/fa.bin")));
+    }
+
+    [Fact]
     public async Task Original_hash_check_proves_compatibility_even_without_version()
     {
         using var env = new TestEnv();

@@ -53,11 +53,32 @@ public sealed class InstallEngine
         if (_proc.IsRunning(game, root)) rep.Error(ErrorCode.GameRunning, "بازی در حال اجراست. ابتدا آن را کامل ببندید.");
 
         var versionUnknownButRequired = false;
+        var versionMatchedSpecificPattern = false;
+        var universalWildcardMatched = false;
         if (m.CompatibleGameVersions.Count > 0)
         {
-            if (v.Version is null) versionUnknownButRequired = true;
-            else if (!m.CompatibleGameVersions.Any(p => VersionUtil.MatchesPattern(v.Version, p)))
-                rep.Error(ErrorCode.Incompatible, $"نسخه بازی شما ({v.Version}) با این فارسی‌ساز سازگار نیست. نسخه‌های سازگار: {string.Join(" / ", m.CompatibleGameVersions)}");
+            if (v.Version is null)
+            {
+                versionUnknownButRequired = true;
+            }
+            else
+            {
+                var matchingPatterns = m.CompatibleGameVersions
+                    .Where(p => VersionUtil.MatchesPattern(v.Version, p))
+                    .ToList();
+                if (matchingPatterns.Count == 0)
+                {
+                    rep.Error(ErrorCode.Incompatible, $"نسخه بازی شما ({v.Version}) با این فارسی‌ساز سازگار نیست. نسخه‌های سازگار: {string.Join(" / ", m.CompatibleGameVersions)}");
+                }
+                else
+                {
+                    // A plain '*' accepts every version, so it is not evidence that the package
+                    // was tested against this game build. A constrained pattern such as '1.*'
+                    // is a meaningful compatibility claim.
+                    versionMatchedSpecificPattern = matchingPatterns.Any(p => !string.Equals(p.Trim(), "*", StringComparison.Ordinal));
+                    universalWildcardMatched = !versionMatchedSpecificPattern && matchingPatterns.Any(p => string.Equals(p.Trim(), "*", StringComparison.Ordinal));
+                }
+            }
         }
 
         foreach (var rf in m.RequiredGameFiles)
@@ -109,10 +130,14 @@ public sealed class InstallEngine
         }
 
         var provenByHash = replaceCount > 0 && replaceWithOriginals == replaceCount;
-        if (versionUnknownButRequired && !provenByHash)
+        var versionNotProven = versionUnknownButRequired || universalWildcardMatched;
+        if (versionNotProven && !versionMatchedSpecificPattern && !provenByHash)
         {
             rep.IsUnverified = true;
-            rep.Warn(ErrorCode.Unverifiable, "نسخه بازی قابل شناسایی نیست و بسته هش فایل‌های اصلی را ندارد؛ سازگاری قابل اثبات نیست.");
+            var reason = universalWildcardMatched && !versionUnknownButRequired
+                ? "بسته از الگوی عمومی «*» استفاده می‌کند"
+                : "نسخه بازی قابل شناسایی نیست";
+            rep.Warn(ErrorCode.Unverifiable, $"{reason} و هش فایل‌های اصلی در بسته ثبت نشده است؛ سازگاری دقیق با نسخه بازی قابل اثبات نیست.");
         }
         if (rep.HasExecutableContent)
             rep.Warn(ErrorCode.ExecutableContent, "این بسته شامل فایل اجرایی یا کتابخانه (مثل exe یا dll) است. برنامه هیچ‌کدام را اجرا نمی‌کند، ولی بازی ممکن است آن‌ها را بارگذاری کند؛ فقط در صورت اعتماد به منبع ادامه دهید.");
