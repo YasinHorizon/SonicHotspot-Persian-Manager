@@ -34,7 +34,7 @@ internal static class Program
                     Console.WriteLine($"ZIP: {result.PackagePath}");
                     Console.WriteLine($"Index: {result.IndexPath}");
                     Console.WriteLine($"فایل‌ها: {result.FileCount}");
-                    Console.WriteLine($"حجم: {Fmt.Size(result.SizeBytes)}");
+                    Console.WriteLine($"حجم: {FormatSize(result.SizeBytes)}");
                     Console.WriteLine($"SHA-256: {result.Sha256}");
                     if (result.RequiresCompatibilityConfirmation)
                     {
@@ -139,6 +139,23 @@ Sonic Hotspot Patch Builder
 برای هر GitHub Release در مخزن فارسی‌سازها، ZIP و patches.json همان انتشار را به‌عنوان Asset بارگذاری کنید.
 قبل از انتشار، بسته را با دستور verify بررسی کنید و نصب واقعی را به تستر بسپارید.
 """;
+
+    private static string FormatSize(long bytes)
+    {
+        if (bytes < 1024) return $"{bytes} بایت";
+
+        double value = bytes / 1024.0;
+        string[] units = { "کیلوبایت", "مگابایت", "گیگابایت", "ترابایت" };
+        var unit = 0;
+
+        while (value >= 1024 && unit < units.Length - 1)
+        {
+            value /= 1024;
+            unit++;
+        }
+
+        return $"{value:0.#} {units[unit]}";
+    }
 
     private static void PrintHelp()
     {
